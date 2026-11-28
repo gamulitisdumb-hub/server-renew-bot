@@ -1,0 +1,31 @@
+name: Auto Renew Server
+
+on:
+  schedule:
+    # Runs automatically every 12 hours
+    - cron: '0 */12 * * *'
+  workflow_dispatch: # Allows manual testing
+
+jobs:
+  renew:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Playwright & Browser
+        run: |
+          pip install playwright
+          playwright install chromium
+
+      - name: Run renewal script
+        env:
+          ZAMPTO_EMAIL: ${{ secrets.ZAMPTO_EMAIL }}
+          ZAMPTO_PASSWORD: ${{ secrets.ZAMPTO_PASSWORD }}
+        run: python renew.py
